@@ -120,22 +120,153 @@
     if (wotdBtn) wotdBtn.addEventListener("click", function () { speak(w.w + ". " + w.ex); });
   }
 
-  /* ---------- Sounds ---------- */
+  /* ---------- Sounds (Single-card "Got it / Not yet" review deck) ---------- */
+  var SOUND_STORE_KEY = "cn1_sounds_review";
+  var soundState = { deck: null, pos: 0, status: {} };
+  (function loadSoundReview() {
+    var total = (D.sounds || []).length;
+    try {
+      var raw = JSON.parse(localStorage.getItem(SOUND_STORE_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (Array.isArray(raw.deck) && raw.deck.length) {
+          soundState.deck = raw.deck.filter(function (i) { return typeof i === "number" && i >= 0 && i < total; });
+        }
+        if (typeof raw.pos === "number" && raw.pos >= 0) soundState.pos = raw.pos;
+        if (raw.status && typeof raw.status === "object") soundState.status = raw.status;
+      }
+    } catch (e) {}
+    if (!soundState.deck || !soundState.deck.length) {
+      soundState.deck = (D.sounds || []).map(function (_, i) { return i; });
+    }
+  })();
+
+  function soundBadgeHtml() {
+    var total = (D.sounds || []).length;
+    var vals = Object.keys(soundState.status).map(function (k) { return soundState.status[k]; });
+    var notCount = vals.filter(function (v) { return v === "not"; }).length;
+    var gotCount = vals.filter(function (v) { return v === "got"; }).length;
+    if (notCount > 0) return '<span class="review-badge needs-review">' + notCount + ' to review</span>';
+    if (total > 0 && gotCount >= total) return '<span class="review-badge all-got">✓ All got it</span>';
+    return "";
+  }
+
+  function updateSoundBadges() {
+    var html = soundBadgeHtml();
+    var secBadge = $("#sounds-review-badge");
+    if (secBadge) secBadge.innerHTML = html;
+    var hubBadge = $("#hub-sounds-badge");
+    if (hubBadge) hubBadge.innerHTML = html;
+  }
+
+  function saveSoundReview() {
+    try { localStorage.setItem(SOUND_STORE_KEY, JSON.stringify(soundState)); } catch (e) {}
+    updateSoundBadges();
+  }
+
+  updateSoundBadges();
+
   var grid = $("#sound-grid");
+  var deckBar = $("#sound-deck-bar");
   if (grid) {
-    D.sounds.forEach(function (s) {
-    var c = el("article", "sound");
-    var pairs = s.pairs.map(function (p) {
-      return '<li><button type="button" class="word" data-say="' + esc(p[0]) + '">' + esc(p[0]) +
-        '</button><span class="vs">vs</span><button type="button" class="word" data-say="' + esc(p[1]) + '">' + esc(p[1]) + "</button></li>";
-    }).join("");
-    c.innerHTML =
-      '<div class="sound-head"><h3>' + esc(s.title) + '</h3><span class="ipa">' + esc(s.ipa) + "</span></div>" +
-      '<p class="sound-zh">' + esc(s.zh) + "</p>" +
-      '<p class="sound-en">' + esc(s.en) + "</p>" +
-      '<ul class="pairs">' + pairs + "</ul>";
-    grid.appendChild(c);
-  });
+    function renderSoundDeck() {
+      var sounds = D.sounds || [];
+      if (!sounds.length) return;
+      if (!soundState.deck || !soundState.deck.length) {
+        soundState.deck = sounds.map(function (_, i) { return i; });
+      }
+      var deck = soundState.deck;
+      var total = sounds.length;
+      var gotCount = Object.keys(soundState.status).filter(function (k) { return soundState.status[k] === "got"; }).length;
+      var notYetList = deck.filter(function (i) { return soundState.status[i] === "not"; });
+
+      grid.innerHTML = "";
+      if (deckBar) deckBar.innerHTML = "";
+
+      if (soundState.pos >= deck.length) {
+        var doneCard = el("article", "sound deck-complete");
+        doneCard.innerHTML =
+          '<h3>All ' + deck.length + ' items reviewed!</h3>' +
+          '<p class="deck-complete-summary">' + gotCount + ' of ' + total + ' marked <b>Got it ✓</b>' +
+            (notYetList.length ? ' · ' + notYetList.length + ' marked <b>Not yet</b>' : '') + '</p>' +
+          '<div class="deck-complete-actions">' +
+            (notYetList.length ? '<button type="button" class="btn btn-sm btn-primary" data-sound-review>Review "Not yet" (' + notYetList.length + ') →</button>' : '') +
+            '<button type="button" class="btn btn-sm btn-ghost" data-sound-restart>Start over (all ' + total + ')</button>' +
+          '</div>';
+        grid.appendChild(doneCard);
+        return;
+      }
+
+      var origIdx = deck[soundState.pos];
+      var s = sounds[origIdx];
+      var c = el("article", "sound");
+      var pairs = s.pairs.map(function (p) {
+        return '<li><button type="button" class="word" data-say="' + esc(p[0]) + '">' + esc(p[0]) +
+          '</button><span class="vs">vs</span><button type="button" class="word" data-say="' + esc(p[1]) + '">' + esc(p[1]) + "</button></li>";
+      }).join("");
+      c.innerHTML =
+        '<div class="sound-head"><h3>' + String(origIdx + 1).padStart(2, "0") + ' · ' + esc(s.title) + '</h3><span class="ipa">' + esc(s.ipa) + "</span></div>" +
+        '<p class="sound-zh">' + esc(s.zh) + "</p>" +
+        '<p class="sound-en">' + esc(s.en) + "</p>" +
+        '<ul class="pairs">' + pairs + "</ul>";
+      grid.appendChild(c);
+
+      if (deckBar) {
+        deckBar.innerHTML =
+          '<div class="deck-bar-group">' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-sound-prev ' + (soundState.pos === 0 ? "disabled" : "") + ' aria-label="Previous sound">←</button>' +
+            '<span class="deck-progress">' + (soundState.pos + 1) + ' / ' + deck.length + ' · ' + gotCount + ' got it</span>' +
+          '</div>' +
+          '<div class="deck-bar-group">' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-sound-rate="not">Not yet ✗</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-sound-rate="got">Got it ✓</button>' +
+          '</div>';
+      }
+    }
+
+    renderSoundDeck();
+
+    if (deckBar) {
+      deckBar.addEventListener("click", function (e) {
+        var prevBtn = e.target.closest("[data-sound-prev]");
+        if (prevBtn) {
+          if (soundState.pos > 0) {
+            soundState.pos--;
+            saveSoundReview();
+            renderSoundDeck();
+          }
+          return;
+        }
+        var rateBtn = e.target.closest("[data-sound-rate]");
+        if (rateBtn) {
+          var origIdx = soundState.deck[soundState.pos];
+          soundState.status[origIdx] = rateBtn.dataset.soundRate;
+          soundState.pos++;
+          saveSoundReview();
+          renderSoundDeck();
+        }
+      });
+    }
+
+    grid.addEventListener("click", function (e) {
+      var revBtn = e.target.closest("[data-sound-review]");
+      if (revBtn) {
+        soundState.deck = soundState.deck.filter(function (i) { return soundState.status[i] === "not"; });
+        soundState.pos = 0;
+        saveSoundReview();
+        renderSoundDeck();
+        return;
+      }
+      var rstBtn = e.target.closest("[data-sound-restart]");
+      if (rstBtn) {
+        soundState.deck = (D.sounds || []).map(function (_, i) { return i; });
+        soundState.pos = 0;
+        soundState.status = {};
+        saveSoundReview();
+        renderSoundDeck();
+      }
+    });
+  }
+
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-say]");
     if (!t) return;
@@ -144,7 +275,6 @@
     t.classList.add("ping");
     setTimeout(function () { t.classList.remove("ping"); }, 400);
   });
-  }
 
   /* ---------- Phrase cards ---------- */
   var tabs = $("#phrase-tabs"), cards = $("#phrase-cards");

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=zodiak@400,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Edu+SA+Beginner:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261127">
   <script>
     (function() {
       try {
@@ -73,11 +73,12 @@
         <header class="section-head">
           <p class="section-num">01</p>
           <div>
-            <h2>发音难点 <span class="h-en">Tricky sounds</span></h2>
+            <h2>发音难点 <span class="h-en">Tricky sounds</span><span id="sounds-review-badge"></span></h2>
             <p class="section-intro">这些音在普通话里不存在或区别不明显。点击每个单词听标准发音，然后跟读，注意对比。<br><span class="en-note">These sounds don't exist in Mandarin, or the difference isn't used. Tap each word to hear it, then repeat.</span></p>
           </div>
         </header>
         <div class="sound-grid" id="sound-grid"></div>
+        <div class="deck-bar" id="sound-deck-bar"></div>
         <p class="tip"><b>小提示 Tip：</b>使用 Chrome、Edge 或 Safari 获得最佳朗读效果。可以在下方选择美式或英式口音。</p>
         <div class="accent-toggle" role="radiogroup" aria-label="Accent">
           <button type="button" role="radio" aria-checked="true" data-lang="en-US">美式 US</button>
@@ -110,11 +111,11 @@
     </div>
   </footer>
 
-  <script src="assets/data.js"></script>
+  <script src="assets/data.js?v=20261127"></script>
   <script src="assets/vocab-a1.js"></script>
   <script src="assets/vocab-a2.js"></script>
   <script src="assets/lessons.js"></script>
   <script src="assets/writing.js"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=20261127"></script>
 </body>
 </html>
