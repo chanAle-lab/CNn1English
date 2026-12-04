@@ -555,24 +555,28 @@
     startQuiz("standard");
   })();
 
-  /* ---------- Vocabulary (A1, A2 & B1) ---------- */
+  /* ---------- Vocabulary (A1, A2, B1 & B2) ---------- */
   (function vocab() {
     var grid = $("#vocab-grid");
     if (!grid) return;
     var rawA1 = window.CN1_A1 || [];
     var rawA2 = window.CN1_A2 || [];
     var rawB1 = window.CN1_B1 || [];
-    if (!rawA1.length && !rawA2.length && !rawB1.length) return;
+    var rawB2 = window.CN1_B2 || [];
+    if (!rawA1.length && !rawA2.length && !rawB1.length && !rawB2.length) return;
 
     var countA1El = $("#tab-count-a1");
     var countA2El = $("#tab-count-a2");
     var countB1El = $("#tab-count-b1");
+    var countB2El = $("#tab-count-b2");
     if (countA1El) countA1El.textContent = rawA1.length;
     if (countA2El) countA2El.textContent = rawA2.length;
     if (countB1El) countB1El.textContent = rawB1.length;
+    if (countB2El) countB2El.textContent = rawB2.length;
 
     var level = "a1";
     function getRaw(lvl) {
+      if (lvl === "b2") return rawB2;
       if (lvl === "b1") return rawB1;
       if (lvl === "a2") return rawA2;
       return rawA1;
