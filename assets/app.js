@@ -555,7 +555,7 @@
     startQuiz("standard");
   })();
 
-  /* ---------- Vocabulary (A1–C1) ---------- */
+  /* ---------- Vocabulary (A1–C2) ---------- */
   (function vocab() {
     var grid = $("#vocab-grid");
     if (!grid) return;
@@ -564,21 +564,25 @@
     var rawB1 = window.CN1_B1 || [];
     var rawB2 = window.CN1_B2 || [];
     var rawC1 = window.CN1_C1 || [];
-    if (!rawA1.length && !rawA2.length && !rawB1.length && !rawB2.length && !rawC1.length) return;
+    var rawC2 = window.CN1_C2 || [];
+    if (!rawA1.length && !rawA2.length && !rawB1.length && !rawB2.length && !rawC1.length && !rawC2.length) return;
 
     var countA1El = $("#tab-count-a1");
     var countA2El = $("#tab-count-a2");
     var countB1El = $("#tab-count-b1");
     var countB2El = $("#tab-count-b2");
     var countC1El = $("#tab-count-c1");
+    var countC2El = $("#tab-count-c2");
     if (countA1El) countA1El.textContent = rawA1.length;
     if (countA2El) countA2El.textContent = rawA2.length;
     if (countB1El) countB1El.textContent = rawB1.length;
     if (countB2El) countB2El.textContent = rawB2.length;
     if (countC1El) countC1El.textContent = rawC1.length;
+    if (countC2El) countC2El.textContent = rawC2.length;
 
     var level = "a1";
     function getRaw(lvl) {
+      if (lvl === "c2") return rawC2;
       if (lvl === "c1") return rawC1;
       if (lvl === "b2") return rawB2;
       if (lvl === "b1") return rawB1;
